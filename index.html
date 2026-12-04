@@ -30,7 +30,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Fundo com grade geométrica sutil */
   body {
     position: relative;
     overflow-x: hidden;
@@ -44,7 +43,6 @@
     min-height: 100vh;
   }
 
-  /* Vinheta radial para suavizar a grade nas bordas */
   body::after {
     content: '';
     position: fixed;
@@ -54,7 +52,6 @@
     z-index: 0;
   }
 
-  /* Barra de progresso de transição */
   .progress-bar {
     position: fixed;
     top: 0; left: 0;
@@ -72,7 +69,6 @@
     transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Overlay de transição */
   .transition-overlay {
     position: fixed;
     inset: 0;
@@ -118,6 +114,7 @@
     text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 500;
+    text-align: center;
   }
   .transition-text .dots::after {
     content: '';
@@ -130,7 +127,23 @@
     75% { content: '...'; }
   }
 
-  /* Container principal */
+  .transition-fallback {
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .transition-fallback.show { opacity: 1; }
+  .transition-fallback a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(232,93,26,0.4);
+    padding-bottom: 1px;
+  }
+
   .wrapper {
     position: relative;
     z-index: 1;
@@ -140,7 +153,6 @@
     padding: 0 24px;
   }
 
-  /* Header */
   header {
     display: flex;
     align-items: center;
@@ -232,7 +244,6 @@
     100% { transform: scale(3); opacity: 0; }
   }
 
-  /* Main / Hero */
   main {
     flex: 1;
     display: flex;
@@ -253,7 +264,6 @@
     box-shadow: 0 40px 120px -40px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.01) inset;
   }
 
-  /* Barra lateral laranja */
   .hero-card::before {
     content: '';
     position: absolute;
@@ -262,7 +272,6 @@
     background: linear-gradient(to bottom, var(--accent), rgba(232,93,26,0.35));
   }
 
-  /* Brilho sutil de canto */
   .hero-card::after {
     content: '';
     position: absolute;
@@ -316,7 +325,6 @@
     margin-bottom: 44px;
   }
 
-  /* Pilares */
   .pillars {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -361,7 +369,6 @@
     line-height: 1.4;
   }
 
-  /* CTA */
   .cta-wrapper {
     display: flex;
     align-items: center;
@@ -388,6 +395,7 @@
     transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease, background 0.25s ease;
     box-shadow: 0 10px 30px -10px rgba(232,93,26,0.5);
     overflow: hidden;
+    text-decoration: none;
   }
   .cta::before {
     content: '';
@@ -419,7 +427,6 @@
     font-weight: 500;
   }
 
-  /* Footer */
   footer {
     border-top: 1px solid var(--border);
     padding: 24px 8px;
@@ -442,7 +449,6 @@
     font-style: normal;
   }
 
-  /* Responsivo */
   @media (max-width: 720px) {
     .hero-card { padding: 40px 28px 40px; }
     .pillars { grid-template-columns: 1fr; }
@@ -458,10 +464,8 @@
 </head>
 <body>
 
-  <!-- Barra de progresso -->
   <div class="progress-bar" id="progressBar"></div>
 
-  <!-- Overlay de transição -->
   <div class="transition-overlay" id="transitionOverlay">
     <div class="transition-logo">
       <div class="bar"></div>
@@ -472,10 +476,12 @@
     <div class="transition-text">
       Iniciando ambiente Baren Hub<span class="dots"></span>
     </div>
+    <div class="transition-fallback" id="transitionFallback">
+      Não redirecionou? <a href="#" id="manualLink">Clique aqui para abrir</a>
+    </div>
   </div>
 
   <div class="wrapper">
-    <!-- Header -->
     <header>
       <div class="logo">
         <div class="logo-bars">
@@ -491,7 +497,6 @@
       </div>
     </header>
 
-    <!-- Hero -->
     <main>
       <section class="hero-card">
         <div class="eyebrow">Ecossistema Interno • CRM &amp; Estratégia</div>
@@ -524,16 +529,15 @@
         </div>
 
         <div class="cta-wrapper">
-          <button class="cta" id="enterBtn">
+          <a class="cta" id="enterBtn" href="#" role="button">
             Entrar no Baren Hub
             <span class="arrow">→</span>
-          </button>
+          </a>
           <span class="cta-hint">Acesso direto • Ambiente seguro</span>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
     <footer>
       <div class="footer-text">
         © Baren — <em>Consultoria de Negócios e Geração de Valor.</em>
@@ -544,41 +548,68 @@
 
 <script>
   (function () {
-    const btn = document.getElementById('enterBtn');
-    const overlay = document.getElementById('transitionOverlay');
-    const progress = document.getElementById('progressBar');
-    const DESTINATION = 'https://google.com';
+    // =========================================================
+    // DESTINO CORRETO: endpoint do Google Apps Script
+    // (removido o "https://google.com." que estava colado por engano)
+    // =========================================================
+    const DESTINATION = 'https://script.google.com/macros/s/AKfycbwolfB7YKfCBAgm6-VX6550G1qf1A5gi18eGykUbKYw5o5NitO3-eTBQIKME4KRxS5A/exec';
+
+    const btn          = document.getElementById('enterBtn');
+    const manualLink   = document.getElementById('manualLink');
+    const overlay      = document.getElementById('transitionOverlay');
+    const progress     = document.getElementById('progressBar');
+    const fallbackMsg  = document.getElementById('transitionFallback');
+
     const TRANSITION_MS = 800;
+    const FALLBACK_DELAY_MS = 2500;
     let navigating = false;
 
-    function startTransition() {
+    // Aplica o destino correto no link manual e no href do CTA
+    btn.setAttribute('href', DESTINATION);
+    manualLink.setAttribute('href', DESTINATION);
+    manualLink.setAttribute('target', '_blank');
+    manualLink.setAttribute('rel', 'noopener noreferrer');
+
+    function startTransition(e) {
       if (navigating) return;
       navigating = true;
+      if (e) e.preventDefault();
 
-      // Ativa barra de progresso
+      // Barra de progresso no topo
       progress.classList.add('active');
-      // Força reflow para garantir a transição
-      void progress.offsetWidth;
+      void progress.offsetWidth; // força reflow
       progress.classList.add('run');
 
-      // Overlay com logo pulsante
+      // Overlay de transição
       overlay.classList.add('active');
 
-      // Redireciona após a transição
+      // Redireciona após a animação
       window.setTimeout(function () {
-        window.location.href = DESTINATION;
+        try {
+          window.location.href = DESTINATION;
+        } catch (err) {
+          // fallback silencioso
+          console.warn('Falha no redirecionamento:', err);
+        }
       }, TRANSITION_MS);
+
+      // Se em 2,5s ainda estivermos na página, exibe link manual
+      window.setTimeout(function () {
+        fallbackMsg.classList.add('show');
+      }, FALLBACK_DELAY_MS);
     }
 
     btn.addEventListener('click', startTransition);
 
-    // Suporte a teclado (Enter/Space já disparam click em <button>)
-    // Fallback: se o usuário voltar pelo histórico, resetar estado
-    window.addEventListener('pageshow', function () {
-      navigating = false;
-      overlay.classList.remove('active');
-      progress.classList.remove('active', 'run');
-      progress.style.width = '0%';
+    // Reset ao voltar pelo histórico (bfcache)
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        navigating = false;
+        overlay.classList.remove('active');
+        progress.classList.remove('active', 'run');
+        progress.style.width = '0%';
+        fallbackMsg.classList.remove('show');
+      }
     });
   })();
 </script>
