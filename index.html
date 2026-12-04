@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BAREN HUB — Central de Comando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --grid: #1A1A1A;
+    --card: #111111;
+    --border: #222222;
+    --accent: #E85D1A;
+    --accent-soft: rgba(232, 93, 26, 0.12);
+    --text: #FFFFFF;
+    --text-muted: #9A9A9A;
+    --text-dim: #6B6B6B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fundo com grade geométrica sutil */
+  body {
+    position: relative;
+    overflow-x: hidden;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Vinheta radial para suavizar a grade nas bordas */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(10,10,10,0.85) 100%);
+    z-index: 0;
+  }
+
+  /* Barra de progresso de transição */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent), 0 0 4px var(--accent);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .progress-bar.active { opacity: 1; }
+  .progress-bar.run {
+    width: 100%;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Overlay de transição */
+  .transition-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 10, 0.96);
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+  .transition-overlay.active { opacity: 1; visibility: visible; }
+
+  .transition-logo {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 44px;
+  }
+  .transition-logo .bar {
+    width: 6px;
+    background: var(--accent);
+    border-radius: 1px;
+    animation: wave 1s ease-in-out infinite;
+  }
+  .transition-logo .bar:nth-child(1) { height: 18px; animation-delay: 0s; }
+  .transition-logo .bar:nth-child(2) { height: 34px; animation-delay: 0.12s; }
+  .transition-logo .bar:nth-child(3) { height: 26px; animation-delay: 0.24s; }
+  .transition-logo .bar:nth-child(4) { height: 42px; animation-delay: 0.36s; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.5); opacity: 0.6; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+
+  .transition-text {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .transition-text .dots::after {
+    content: '';
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0% { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+  }
+
+  /* Container principal */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 8px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+
+  .logo-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 26px;
+  }
+  .logo-bars span {
+    width: 4px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+  .logo-bars span:nth-child(1) { height: 10px; }
+  .logo-bars span:nth-child(2) { height: 22px; }
+  .logo-bars span:nth-child(3) { height: 15px; }
+  .logo-bars span:nth-child(4) { height: 26px; }
+
+  .logo-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+
+  .logo-tag {
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .system-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 100px;
+    background: rgba(17,17,17,0.6);
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* Main / Hero */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 0 64px;
+  }
+
+  .hero-card {
+    position: relative;
+    max-width: 860px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 64px 64px 56px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px -40px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.01) inset;
+  }
+
+  /* Barra lateral laranja */
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent), rgba(232,93,26,0.35));
+  }
+
+  /* Brilho sutil de canto */
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 28px;
+    max-width: 15ch;
+  }
+  .hero-title .accent {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text-muted);
+    max-width: 56ch;
+    font-weight: 400;
+    margin-bottom: 44px;
+  }
+
+  /* Pilares */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+
+  .pillar {
+    background: var(--card);
+    padding: 24px 22px;
+    transition: background 0.3s ease;
+  }
+  .pillar:hover { background: #151515; }
+
+  .pillar-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .pillar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .pillar-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* CTA */
+  .cta-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 18px 30px;
+    border-radius: 3px;
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease, background 0.25s ease;
+    box-shadow: 0 10px 30px -10px rgba(232,93,26,0.5);
+    overflow: hidden;
+  }
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transition: left 0.6s ease;
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px -10px rgba(232,93,26,0.65);
+    background: #f06520;
+  }
+  .cta:hover::before { left: 100%; }
+  .cta:active { transform: translateY(0); }
+  .cta .arrow {
+    font-size: 15px;
+    transition: transform 0.25s ease;
+    line-height: 1;
+  }
+  .cta:hover .arrow { transform: translateX(4px); }
+
+  .cta-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 8px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .footer-text {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+  .footer-text em {
+    color: var(--text-muted);
+    font-style: normal;
+  }
+
+  /* Responsivo */
+  @media (max-width: 720px) {
+    .hero-card { padding: 40px 28px 40px; }
+    .pillars { grid-template-columns: 1fr; }
+    .hero-title { max-width: 100%; }
+    .system-status span.status-label { display: none; }
+    .system-status { padding: 8px 10px; }
+    header { padding: 20px 4px; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .cta-wrapper { flex-direction: column; align-items: stretch; }
+    .cta { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Barra de progresso -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Overlay de transição -->
+  <div class="transition-overlay" id="transitionOverlay">
+    <div class="transition-logo">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <div class="transition-text">
+      Iniciando ambiente Baren Hub<span class="dots"></span>
+    </div>
+  </div>
+
+  <div class="wrapper">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <div class="logo-bars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span class="logo-name">BAREN</span>
+        <span class="logo-tag">HUB</span>
+      </div>
+
+      <div class="system-status">
+        <span class="pulse-dot"></span>
+        <span class="status-label">SISTEMA OPERACIONAL • V1.0</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <main>
+      <section class="hero-card">
+        <div class="eyebrow">Ecossistema Interno • CRM &amp; Estratégia</div>
+
+        <h1 class="hero-title">
+          Inteligência e gestão em uma única <span class="accent">Central de Comando</span>.
+        </h1>
+
+        <p class="hero-subtitle">
+          Plataforma proprietária desenvolvida para centralizar o relacionamento com clientes,
+          fluxos de projetos e indicadores estratégicos da Baren.
+        </p>
+
+        <div class="pillars">
+          <div class="pillar">
+            <span class="pillar-num">01.</span>
+            <div class="pillar-title">Gestão de Pipeline</div>
+            <div class="pillar-desc">CRM Estruturado</div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">02.</span>
+            <div class="pillar-title">Fluxo Operacional</div>
+            <div class="pillar-desc">Visão Kanban</div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">03.</span>
+            <div class="pillar-title">Indicadores em Tempo Real</div>
+            <div class="pillar-desc">Tomada de Decisão</div>
+          </div>
+        </div>
+
+        <div class="cta-wrapper">
+          <button class="cta" id="enterBtn">
+            Entrar no Baren Hub
+            <span class="arrow">→</span>
+          </button>
+          <span class="cta-hint">Acesso direto • Ambiente seguro</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-text">
+        © Baren — <em>Consultoria de Negócios e Geração de Valor.</em>
+      </div>
+      <div class="footer-text">BAREN HUB • V1.0</div>
+    </footer>
+  </div>
+
+<script>
+  (function () {
+    const btn = document.getElementById('enterBtn');
+    const overlay = document.getElementById('transitionOverlay');
+    const progress = document.getElementById('progressBar');
+    const DESTINATION = 'https://google.com';
+    const TRANSITION_MS = 800;
+    let navigating = false;
+
+    function startTransition() {
+      if (navigating) return;
+      navigating = true;
+
+      // Ativa barra de progresso
+      progress.classList.add('active');
+      // Força reflow para garantir a transição
+      void progress.offsetWidth;
+      progress.classList.add('run');
+
+      // Overlay com logo pulsante
+      overlay.classList.add('active');
+
+      // Redireciona após a transição
+      window.setTimeout(function () {
+        window.location.href = DESTINATION;
+      }, TRANSITION_MS);
+    }
+
+    btn.addEventListener('click', startTransition);
+
+    // Suporte a teclado (Enter/Space já disparam click em <button>)
+    // Fallback: se o usuário voltar pelo histórico, resetar estado
+    window.addEventListener('pageshow', function () {
+      navigating = false;
+      overlay.classList.remove('active');
+      progress.classList.remove('active', 'run');
+      progress.style.width = '0%';
+    });
+  })();
+</script>
+</body>
+</html>
