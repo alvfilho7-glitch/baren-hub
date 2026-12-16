@@ -548,10 +548,7 @@
 
 <script>
   (function () {
-    // =========================================================
-    // DESTINO CORRETO: endpoint do Google Apps Script
-    // (removido o "https://google.com." que estava colado por engano)
-    // =========================================================
+
     const DESTINATION = 'https://script.google.com/macros/s/AKfycbyAncMhuop8Je-By6mTZiQ91cADUTMpBTOaLEkMf9o9QPE3NhpE3mgLJEHnmjRv6D3w/exec';
 
     const btn          = document.getElementById('enterBtn');
@@ -564,7 +561,6 @@
     const FALLBACK_DELAY_MS = 2500;
     let navigating = false;
 
-    // Aplica o destino correto no link manual e no href do CTA
     btn.setAttribute('href', DESTINATION);
     manualLink.setAttribute('href', DESTINATION);
     manualLink.setAttribute('target', '_blank');
@@ -575,25 +571,25 @@
       navigating = true;
       if (e) e.preventDefault();
 
-      // Barra de progresso no topo
+      
       progress.classList.add('active');
       void progress.offsetWidth; // força reflow
       progress.classList.add('run');
 
-      // Overlay de transição
+      
       overlay.classList.add('active');
 
-      // Redireciona após a animação
+      
       window.setTimeout(function () {
         try {
           window.location.href = DESTINATION;
         } catch (err) {
-          // fallback silencioso
+          
           console.warn('Falha no redirecionamento:', err);
         }
       }, TRANSITION_MS);
 
-      // Se em 2,5s ainda estivermos na página, exibe link manual
+      
       window.setTimeout(function () {
         fallbackMsg.classList.add('show');
       }, FALLBACK_DELAY_MS);
@@ -601,7 +597,7 @@
 
     btn.addEventListener('click', startTransition);
 
-    // Reset ao voltar pelo histórico (bfcache)
+    
     window.addEventListener('pageshow', function (event) {
       if (event.persisted) {
         navigating = false;
